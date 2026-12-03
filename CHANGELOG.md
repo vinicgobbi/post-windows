@@ -1,3 +1,10 @@
+## v2.2.0 (2026-12-03)
+
+### Feat
+
+- **apps**: adiciona o blip pela microsoft store
+- **modules**: instala o artcraft launcher pelo msi da release
+
 ## v2.1.0 (2026-12-03)
 
 ### Feat
