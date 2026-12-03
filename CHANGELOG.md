@@ -1,3 +1,9 @@
+## v2.1.0 (2026-12-03)
+
+### Feat
+
+- **modules**: copia a configuração do claude code de Claude/
+
 ## v2.0.0 (2026-11-12)
 
 ### BREAKING CHANGE
