@@ -491,6 +491,15 @@ func (r *Runner) CopyFile(src, dst string) error {
 	return os.WriteFile(dst, data, 0o644)
 }
 
+// Rename renomeia src para dst.
+func (r *Runner) Rename(src, dst string) error {
+	if r.DryRun {
+		r.Log.Infof("[dry-run] renomear %s -> %s", src, dst)
+		return nil
+	}
+	return os.Rename(src, dst)
+}
+
 func (r *Runner) MkdirAll(path string) error {
 	if r.DryRun {
 		r.Log.Infof("[dry-run] criar pasta %s", path)

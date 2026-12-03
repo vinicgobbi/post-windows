@@ -59,9 +59,11 @@ var pacoteTeste = []entrada{
 	{"post-windows/post-windows.exe", "executável novo"},
 	{"post-windows/README.md", "readme novo"},
 	{"post-windows/OVPN/README.md", "ovpn readme novo"},
+	{"post-windows/Claude/README.md", "claude readme novo"},
 	{"post-windows/Wallpapers/novo.jpg", "jpg"},
 	// Nada disto pode ser escrito:
 	{"post-windows/OVPN/empresa.ovpn", "ovpn falso"},
+	{"post-windows/Claude/CLAUDE.md", "claude falso"},
 	{"post-windows/logs/x.log", "log falso"},
 	{"post-windows/../fora.txt", "fuga"},
 	{"post-windows/C:/Windows/x.dll", "unidade"},
@@ -79,7 +81,7 @@ func TestExtrair(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []string{"post-windows.exe", "README.md", "OVPN/README.md", "Wallpapers/novo.jpg"}
+	want := []string{"post-windows.exe", "README.md", "OVPN/README.md", "Claude/README.md", "Wallpapers/novo.jpg"}
 	if len(got) != len(want) {
 		t.Errorf("extrair = %v, esperado só %v", got, want)
 	}
@@ -124,6 +126,7 @@ func TestApply(t *testing.T) {
 		"post-windows.exe":     "executável velho",
 		"Wallpapers/velho.jpg": "jpg velho",
 		"OVPN/empresa.ovpn":    "meu perfil",
+		"Claude/CLAUDE.md":     "minhas instruções",
 		"logs/setup.log":       "meu log",
 	} {
 		p := filepath.Join(base, nome)
@@ -144,6 +147,7 @@ func TestApply(t *testing.T) {
 		"Wallpapers/novo.jpg":  "jpg",
 		"Wallpapers/velho.jpg": "jpg velho",
 		"OVPN/empresa.ovpn":    "meu perfil",
+		"Claude/CLAUDE.md":     "minhas instruções",
 		"logs/setup.log":       "meu log",
 	} {
 		got, err := os.ReadFile(filepath.Join(base, nome))

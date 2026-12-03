@@ -43,22 +43,23 @@ var version = "dev"
 const flagElevado = "elevated"
 
 type options struct {
-	modules  string
-	skip     string
-	yes      bool
-	noTUI    bool
-	dryRun   bool
-	failFast bool
-	list     bool
-	version  bool
-	elevated bool
-	ovpnDir  string
-	logDir   string
-	wallDir  string
-	wall     string
-	ddLetter string
-	ddGB     int
-	noUpdate bool
+	modules   string
+	skip      string
+	yes       bool
+	noTUI     bool
+	dryRun    bool
+	failFast  bool
+	list      bool
+	version   bool
+	elevated  bool
+	ovpnDir   string
+	claudeDir string
+	logDir    string
+	wallDir   string
+	wall      string
+	ddLetter  string
+	ddGB      int
+	noUpdate  bool
 	// allowUntested aceita rodar numa versão do Windows mais nova que as
 	// testadas, sem perguntar.
 	allowUntested bool
@@ -76,6 +77,7 @@ func parseFlags() options {
 	flag.BoolVar(&o.version, "version", false, "mostrar a versão e sair")
 	flag.BoolVar(&o.elevated, flagElevado, false, "uso interno: execução reaberta pelo UAC")
 	flag.StringVar(&o.ovpnDir, "ovpn-dir", "", "pasta com os arquivos .ovpn a importar (padrão: OVPN\\ ao lado do executável)")
+	flag.StringVar(&o.claudeDir, "claude-dir", "", "pasta com a configuração do Claude Code a copiar para ~\\.claude (padrão: Claude\\ ao lado do executável)")
 	flag.StringVar(&o.wallDir, "wallpapers-dir", "", "pasta com as imagens de papel de parede (padrão: Wallpapers\\ ao lado do executável)")
 	flag.StringVar(&o.wall, "wallpaper", "", "papel de parede a aplicar: nome do arquivo em --wallpapers-dir, ou \"none\" para não alterar (padrão: perguntar)")
 	flag.StringVar(&o.logDir, "log-dir", "", "pasta onde os logs da execução são gravados (padrão: logs\\ ao lado do executável)")
@@ -93,12 +95,15 @@ func parseFlags() options {
 	}
 	flag.Parse()
 
-	// Por padrão, OVPN\, Wallpapers\ e logs\ ficam ao lado do executável
+	// Por padrão, OVPN\, Claude\, Wallpapers\ e logs\ ficam ao lado do executável
 	// (estrutura do pacote .zip da release), para funcionar de qualquer
 	// diretório.
 	base := exeDir()
 	if o.ovpnDir == "" {
 		o.ovpnDir = filepath.Join(base, "OVPN")
+	}
+	if o.claudeDir == "" {
+		o.claudeDir = filepath.Join(base, "Claude")
 	}
 	if o.logDir == "" {
 		o.logDir = filepath.Join(base, "logs")
@@ -107,7 +112,7 @@ func parseFlags() options {
 		o.wallDir = filepath.Join(base, "Wallpapers")
 	}
 	// Absolutos: a janela reaberta pelo UAC começa em outro diretório.
-	for _, d := range []*string{&o.ovpnDir, &o.logDir, &o.wallDir} {
+	for _, d := range []*string{&o.ovpnDir, &o.claudeDir, &o.logDir, &o.wallDir} {
 		if abs, err := filepath.Abs(*d); err == nil {
 			*d = abs
 		}
@@ -253,6 +258,7 @@ func run(o options) int {
 			Runner:         &runner.Runner{Ctx: ctx, Log: log, DryRun: o.dryRun, WorkDir: workDir},
 			Sys:            sys,
 			OVPNDir:        o.ovpnDir,
+			ClaudeDir:      o.claudeDir,
 			DevDriveLetter: o.ddLetter,
 			DevDriveGB:     o.ddGB,
 			Wallpaper:      esc.Wallpaper,

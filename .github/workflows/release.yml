@@ -8,7 +8,7 @@
 #                atualiza o CHANGELOG.md, cria o commit "bump: ..." e a tag vX.Y.Z
 #                (se não houver commit feat/fix/BREAKING, não há release)
 #   3. build   — compila o .exe para windows/amd64, empacota um .zip com o
-#                executável + estrutura de pastas (OVPN\, Wallpapers\, logs\),
+#                executável + estrutura de pastas (OVPN\, Claude\, Wallpapers\, logs\),
 #                gera o atestado de proveniência (verificável com
 #                "gh attestation verify") e sobe tudo como artefato
 #   4. release — publica a release da tag (.exe solto + pacote .zip) e apaga
@@ -100,13 +100,15 @@ jobs:
           # post-windows/
           #   post-windows.exe  executável
           #   OVPN/README.md    pasta onde ficam os .ovpn a importar
+          #   Claude/README.md  pasta com a configuração do Claude Code
           #   Wallpapers/       papéis de parede oferecidos na TUI
           #   logs/             logs de cada execução
           #   README.md
           pkg="pkg/post-windows"
-          mkdir -p "$pkg/OVPN" "$pkg/Wallpapers" "$pkg/logs"
+          mkdir -p "$pkg/OVPN" "$pkg/Claude" "$pkg/Wallpapers" "$pkg/logs"
           cp dist/post-windows-windows-amd64.exe "$pkg/post-windows.exe"
           cp OVPN/README.md "$pkg/OVPN/README.md"
+          cp Claude/README.md "$pkg/Claude/README.md"
           cp Wallpapers/* "$pkg/Wallpapers/"
           cp README.md "$pkg/README.md"
           touch "$pkg/logs/.keep"

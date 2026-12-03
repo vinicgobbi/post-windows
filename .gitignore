@@ -6,3 +6,6 @@ logs/
 
 OVPN/*
 !OVPN/README.md
+
+Claude/*
+!Claude/README.md

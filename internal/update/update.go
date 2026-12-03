@@ -154,8 +154,9 @@ func LimparAntigo(exePath string) { os.Remove(Antigo(exePath)) }
 
 // Apply baixa a release, confere o SHA-256 e substitui o executável
 // exePath. Se ele estiver dentro da estrutura do pacote da release (com
-// Wallpapers\ ao lado), atualiza também Wallpapers\, README.md e
-// OVPN\README.md — os .ovpn e os logs nunca são tocados.
+// Wallpapers\ ao lado), atualiza também Wallpapers\, README.md,
+// OVPN\README.md e Claude\README.md — os .ovpn, a configuração do Claude e
+// os logs nunca são tocados.
 func Apply(ctx context.Context, r *Release, exePath string) error {
 	base := filepath.Dir(exePath)
 	completo := isDir(filepath.Join(base, "Wallpapers"))
@@ -282,7 +283,7 @@ func permitido(rel string, completo bool) bool {
 	if !completo {
 		return false
 	}
-	return rel == "README.md" || rel == "OVPN/README.md" || strings.HasPrefix(rel, "Wallpapers/")
+	return rel == "README.md" || rel == "OVPN/README.md" || rel == "Claude/README.md" || strings.HasPrefix(rel, "Wallpapers/")
 }
 
 // extrair descompacta os arquivos permitidos do pacote em dir e devolve
