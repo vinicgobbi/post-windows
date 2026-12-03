@@ -46,6 +46,26 @@ var Apps = []App{
 	// Sem pacote no winget: vai direto pelo Chocolatey.
 	{Nome: "FileZilla Client", Choco: "filezilla"},
 	{ID: "Mikrotik.Winbox", Nome: "WinBox"},
+	// Sem pacote no winget nem no Chocolatey, e o site bloqueia downloads
+	// automáticos: vem da Microsoft Store.
+	{ID: "9N7JSXC1SJK6", Nome: "Blip", Source: "msstore"},
+}
+
+// AppGitHub é um app instalado pelo .msi da última release de um
+// repositório do GitHub (módulo "apps_github", o equivalente aos AppImages
+// do post-install), para os que não estão no winget.
+type AppGitHub struct {
+	Nome string
+	// Repo é o repositório do GitHub (dono/nome) com as releases.
+	Repo string
+	// Prefixo e Sufixo escolhem o asset pelo nome, sem a versão no meio.
+	Prefixo, Sufixo string
+}
+
+var AppsGitHub = []AppGitHub{
+	// O pacote "ArtCraft.ArtCraft" do winget é o app ArtCraft, não o
+	// launcher da suíte. O .msi instala por usuário.
+	{Nome: "ArtCraft Launcher", Repo: "storytold/craft-launcher", Prefixo: "artcraft-launcher-", Sufixo: "-windows-x64.msi"},
 }
 
 var Jogos = []App{
@@ -85,7 +105,6 @@ var RustTools = []App{
 //     Clima já vêm com o Windows.
 //   - Trayscale: o cliente do Tailscale no Windows já tem ícone na bandeja.
 //   - ProtonPlus: gerencia o Proton, sem sentido no Windows.
-//   - Blip: sem pacote no winget nem no Chocolatey.
 //   - Thunderbird: substituído pelo Outlook novo, que já vem com o Windows.
 //   - Podman/Docker: não usados no Windows (exigiriam o WSL2).
 //   - cargo-update: no Linux o topgrade o usa para atualizar o que veio do

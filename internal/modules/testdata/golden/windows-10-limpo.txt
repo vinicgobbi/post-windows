@@ -132,6 +132,9 @@
 [INFO] Instalando WinBox...
 [INFO] [dry-run] winget install --id Mikrotik.Winbox -e --silent --accept-source-agreements --accept-package-agreements --disable-interactivity
 [OK] WinBox instalado.
+[INFO] Instalando Blip...
+[INFO] [dry-run] winget install --id 9N7JSXC1SJK6 -e --silent --accept-source-agreements --accept-package-agreements --disable-interactivity --source msstore
+[OK] Blip instalado.
 [OK] Aplicativos: concluído.
 
 == jogos (Jogos)
@@ -145,6 +148,13 @@
 [INFO] [dry-run] winget install --id PrismLauncher.PrismLauncher -e --silent --accept-source-agreements --accept-package-agreements --disable-interactivity
 [OK] Prism Launcher instalado.
 [OK] Jogos: concluído.
+
+== apps_github (Apps das releases do GitHub)
+[INFO] Instalando o ArtCraft Launcher (última release de storytold/craft-launcher)...
+[INFO] [dry-run] baixar https://github.com/storytold/craft-launcher/releases/download/v0.20.7/artcraft-launcher-0.20.7-windows-x64.msi -> C:\Users\ana\AppData\Local\Temp\post-windows-teste\artcraft-launcher-0.20.7-windows-x64.msi
+[INFO] [dry-run] msiexec /i C:\Users\ana\AppData\Local\Temp\post-windows-teste\artcraft-launcher-0.20.7-windows-x64.msi /qn /norestart
+[OK] ArtCraft Launcher v0.20.7 instalado.
+[OK] Apps das releases do GitHub instalados.
 
 == logitech (Logi Options+ (Logitech))
 [INFO] Instalando Logi Options+...

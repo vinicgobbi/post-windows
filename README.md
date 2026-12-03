@@ -6,8 +6,8 @@ ferramentas de terminal (GitHub CLI, Gitea CLI, bat, btop4win, FFmpeg, Nmap,
 Python + pipx), PowerShell 7 + Oh My Posh com os dotfiles pessoais, Chrome,
 Firefox, Bitwarden, os aplicativos (Postman, DBeaver, DevToys, Obsidian, Ente
 Auth, Gaphor, LibreOffice, OnlyOffice, Telegram, Vesktop, Spotify, WhatsApp,
-VLC, OBS Studio, qBittorrent, FileZilla, WinBox), jogos (Steam, Heroic, Prism
-Launcher), Logi Options+, Git + Git Credential Manager, VSCode, Go, mise com
+VLC, OBS Studio, qBittorrent, FileZilla, WinBox, Blip), jogos (Steam, Heroic, Prism
+Launcher), ArtCraft Launcher, Logi Options+, Git + Git Credential Manager, VSCode, Go, mise com
 Node + pnpm e Rust (eza, topgrade), PHP + Composer + driver SQL Server, Ruby
 (Bundler e Jekyll), Claude Code, deploy-dev, Tailscale, importação de perfis
 OpenVPN, VirtualBox, papel de parede, customização do Windows e
@@ -57,6 +57,7 @@ ferramentas, então `--modules`/`--skip` valem igual:
 | `chrome`, `bitwarden` | instaladores oficiais pelo winget |
 | `firefox` | só o Firefox: o Thunderbird fica de fora (o Outlook novo já vem com o Windows) |
 | `apps` / `jogos` | o equivalente aos `flatpaks` / `flatpaks_jogos`: os mesmos apps pelo winget (a lista e as exceções estão em [`internal/config/apps.go`](internal/config/apps.go)) |
+| `apps_github` | o equivalente aos `appimages`: os mesmos apps pelo `.msi` da última release no GitHub, com o SHA-256 conferido (a lista está em [`internal/config/apps.go`](internal/config/apps.go)) |
 | `logitech` | Logi Options+, o equivalente ao `solaar` |
 | `git_gcm`, `vscode`, `go`, `claude_code`, `deploy_dev` | iguais, pelo winget (o `claude_code` também copia a configuração de `Claude\` para `%USERPROFILE%\.claude`) (o VSCode com "Abrir com o Code" no Explorer, o equivalente da extensão do Nautilus) |
 | `mise` / `node` / `rust` | mise pelo winget, com os shims no PATH; Node LTS + pnpm e Rust stable pelo mise (eza e topgrade como binários nativos, sem compilar) |
@@ -98,8 +99,9 @@ pode ser marcado ou desmarcado sozinho.
 | Aplicativos | `chrome` | Google Chrome |
 | | `firefox` | Firefox |
 | | `bitwarden` | Bitwarden |
-| | `apps` | Postman, DBeaver, DevToys, Obsidian, Ente Auth, Gaphor, LibreOffice, OnlyOffice, Telegram, Vesktop, Spotify, WhatsApp, VLC, OBS Studio, qBittorrent, FileZilla (Chocolatey), WinBox |
+| | `apps` | Postman, DBeaver, DevToys, Obsidian, Ente Auth, Gaphor, LibreOffice, OnlyOffice, Telegram, Vesktop, Spotify, WhatsApp, VLC, OBS Studio, qBittorrent, FileZilla (Chocolatey), WinBox, Blip (Microsoft Store) |
 | | `jogos` | Steam, Heroic (Epic/GOG/Amazon), Prism Launcher |
+| | `apps_github` | ArtCraft Launcher (`.msi` da última release no GitHub, instalado sem interação) |
 | | `logitech` | Logi Options+ |
 | Desenvolvimento | `git_gcm` | Git e Git Credential Manager; Git com FSMonitor, cache de não rastreados e caminhos longos (também liberados no Windows) |
 | | `vscode` | VSCode, com "Abrir com o Code" no Explorer |
