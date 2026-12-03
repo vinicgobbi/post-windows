@@ -132,6 +132,9 @@
 [INFO] Instalando WinBox...
 [INFO] [dry-run] winget install --id Mikrotik.Winbox -e --silent --accept-source-agreements --accept-package-agreements --disable-interactivity
 [OK] WinBox instalado.
+[INFO] Instalando Blip...
+[INFO] [dry-run] winget install --id 9N7JSXC1SJK6 -e --silent --accept-source-agreements --accept-package-agreements --disable-interactivity --source msstore
+[OK] Blip instalado.
 [OK] Aplicativos: concluído.
 
 == jogos (Jogos)

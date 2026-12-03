@@ -32,7 +32,7 @@ var bitwarden = moduloApps("bitwarden", GrupoAplicativos, "Bitwarden",
 	[]config.App{{ID: "Bitwarden.Bitwarden", Nome: "Bitwarden"}})
 
 var apps = moduloApps("apps", GrupoAplicativos, "Aplicativos",
-	"A lista de aplicativos (o equivalente aos Flatpaks do Linux): Postman, DBeaver, DevToys, Obsidian, Ente Auth, Gaphor, LibreOffice, OnlyOffice, Telegram, Vesktop, Spotify, WhatsApp, VLC, OBS Studio, qBittorrent, FileZilla e WinBox",
+	"A lista de aplicativos (o equivalente aos Flatpaks do Linux): Postman, DBeaver, DevToys, Obsidian, Ente Auth, Gaphor, LibreOffice, OnlyOffice, Telegram, Vesktop, Spotify, WhatsApp, VLC, OBS Studio, qBittorrent, FileZilla, WinBox e Blip",
 	config.Apps)
 
 var jogos = moduloApps("jogos", GrupoAplicativos, "Jogos",

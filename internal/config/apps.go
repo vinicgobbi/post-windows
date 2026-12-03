@@ -46,6 +46,9 @@ var Apps = []App{
 	// Sem pacote no winget: vai direto pelo Chocolatey.
 	{Nome: "FileZilla Client", Choco: "filezilla"},
 	{ID: "Mikrotik.Winbox", Nome: "WinBox"},
+	// Sem pacote no winget nem no Chocolatey, e o site bloqueia downloads
+	// automáticos: vem da Microsoft Store.
+	{ID: "9N7JSXC1SJK6", Nome: "Blip", Source: "msstore"},
 }
 
 // AppGitHub é um app instalado pelo .msi da última release de um
@@ -102,7 +105,6 @@ var RustTools = []App{
 //     Clima já vêm com o Windows.
 //   - Trayscale: o cliente do Tailscale no Windows já tem ícone na bandeja.
 //   - ProtonPlus: gerencia o Proton, sem sentido no Windows.
-//   - Blip: sem pacote no winget nem no Chocolatey.
 //   - Thunderbird: substituído pelo Outlook novo, que já vem com o Windows.
 //   - Podman/Docker: não usados no Windows (exigiriam o WSL2).
 //   - cargo-update: no Linux o topgrade o usa para atualizar o que veio do
