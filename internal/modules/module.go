@@ -39,6 +39,8 @@ type Ctx struct {
 	*runner.Runner
 	Sys     *sysinfo.Info
 	OVPNDir string
+	// ClaudeDir guarda a configuração do Claude Code copiada para ~\.claude.
+	ClaudeDir string
 	// DevDriveLetter e DevDriveGB são a letra e o tamanho máximo do Dev
 	// Drive.
 	DevDriveLetter string

@@ -275,6 +275,12 @@ func windowsConfigurado() cenario {
 	h.arquivos[fsPath(dirPacote+`\OVPN\empresa.ovpn`)] = arq("client\nremote vpn.exemplo.test 1194\n")
 	h.arquivos[fsPath(dirPacote+`\OVPN\escritorio.ovpn`)] = arq("client\n")
 	h.arquivos[fsPath(dirPacote+`\OVPN\README.md`)] = arq("# Perfis\n")
+	h.arquivos[fsPath(dirPacote+`\Claude\README.md`)] = arq("# Configuração do Claude Code\n")
+	h.arquivos[fsPath(dirPacote+`\Claude\CLAUDE.md`)] = arq("# Instruções gerais\n")
+	h.arquivos[fsPath(dirPacote+`\Claude\agents\revisor.md`)] = arq("---\nname: revisor\n---\n")
+	// Um CLAUDE.md diferente já instalado (vai para o backup) e um agente igual.
+	h.arquivos[fsPath(`C:\Users\ana\.claude\CLAUDE.md`)] = arq("# Antigo\n")
+	h.arquivos[fsPath(`C:\Users\ana\.claude\agents\revisor.md`)] = arq("---\nname: revisor\n---\n")
 	h.env["CARGO_HOME"] = ""
 	h.comandos[`php -r echo php_ini_loaded_file(), "|", implode(",", array_filter(["openssl","curl","mbstring","sqlsrv","pdo_sqlsrv"], "extension_loaded"));`] = `C:\ProgramData\PHP\8.5\php.ini|openssl,curl,mbstring`
 	h.comandos["sc.exe qc DiagTrack"] = "SERVICE_NAME: DiagTrack\r\n        START_TYPE         : 4   DISABLED\r\n"
@@ -340,6 +346,7 @@ func rodarCenario(t *testing.T, c cenario) string {
 		},
 		Sys:            &sys,
 		OVPNDir:        dirPacote + `\OVPN`,
+		ClaudeDir:      dirPacote + `\Claude`,
 		DevDriveLetter: "D",
 		DevDriveGB:     150,
 		Wallpaper:      c.wallpaper,

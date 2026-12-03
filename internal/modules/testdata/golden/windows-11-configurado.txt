@@ -228,6 +228,12 @@
 [INFO] [dry-run] winget install --id Anthropic.ClaudeCode -e --silent --accept-source-agreements --accept-package-agreements --disable-interactivity
 [OK] Claude Code instalado.
 [OK] Claude Code: concluído.
+[INFO] Copiando a configuração de C:\post-windows\Claude para C:\Users\ana\.claude...
+[INFO] [dry-run] renomear C:\Users\ana\.claude\CLAUDE.md -> C:\Users\ana\.claude\CLAUDE.md.bak-20261112-090000
+[INFO] Backup do anterior: C:\Users\ana\.claude\CLAUDE.md.bak-20261112-090000
+[INFO] [dry-run] copiar C:\post-windows\Claude\CLAUDE.md -> C:\Users\ana\.claude\CLAUDE.md
+[INFO] [dry-run] copiar C:\post-windows\Claude\agents\revisor.md -> C:\Users\ana\.claude\agents\revisor.md
+[OK] Configuração do Claude Code copiada (2 arquivo(s)).
 
 == deploy_dev (deploy-dev)
 [INFO] Instalando o deploy-dev (última release do deploy-tools)...

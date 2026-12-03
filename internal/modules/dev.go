@@ -1,7 +1,9 @@
 package modules
 
 import (
+	"bytes"
 	"encoding/json"
+	"io/fs"
 	"strings"
 	"time"
 
@@ -192,9 +194,77 @@ var ruby = Module{
 	},
 }
 
-var claudeCode = moduloApps("claude_code", GrupoDesenvolvimento, "Claude Code",
-	"CLI oficial da Anthropic para desenvolvimento assistido por IA no terminal",
-	[]config.App{{ID: "Anthropic.ClaudeCode", Nome: "Claude Code"}})
+var claudeCode = Module{
+	ID:    "claude_code",
+	Grupo: GrupoDesenvolvimento,
+	Title: "Claude Code",
+	Desc:  "CLI oficial da Anthropic para desenvolvimento assistido por IA no terminal, com a configuração de .\\Claude copiada para ~\\.claude",
+	Run: func(c *Ctx) error {
+		if err := c.installApp(config.App{ID: "Anthropic.ClaudeCode", Nome: "Claude Code"}); err != nil {
+			return err
+		}
+		c.Log.Successf("Claude Code: concluído.")
+		return copiarConfigClaude(c)
+	},
+}
+
+// copiarConfigClaude copia o conteúdo de ClaudeDir (menos o README.md da
+// raiz) para %USERPROFILE%\.claude, mantendo as subpastas. Um arquivo
+// diferente que já esteja lá vai antes para um backup com a data
+// (.bak-AAAAMMDD-HHMMSS); um igual é só regravado.
+func copiarConfigClaude(c *Ctx) error {
+	arquivos := arquivosClaude(c)
+	if len(arquivos) == 0 {
+		c.Log.Warnf("Nenhum arquivo em %s — pulando a configuração do Claude Code.", c.ClaudeDir)
+		return nil
+	}
+	destino := winpath.Join(c.Getenv("USERPROFILE"), ".claude")
+	c.Log.Infof("Copiando a configuração de %s para %s...", c.ClaudeDir, destino)
+	ts := c.agora().Format("20060102-150405")
+	for _, rel := range arquivos {
+		origem := winpath.Join(c.ClaudeDir, rel)
+		dst := winpath.Join(destino, rel)
+		if atual, err := c.ReadFile(dst); err == nil {
+			novo, err := c.ReadFile(origem)
+			if err != nil {
+				return err
+			}
+			if !bytes.Equal(atual, novo) {
+				bak := dst + ".bak-" + ts
+				if err := c.Rename(dst, bak); err != nil {
+					return err
+				}
+				c.Log.Infof("Backup do anterior: %s", bak)
+			}
+		}
+		if err := c.CopyFile(origem, dst); err != nil {
+			return err
+		}
+	}
+	c.Log.Successf("Configuração do Claude Code copiada (%d arquivo(s)).", len(arquivos))
+	return nil
+}
+
+// arquivosClaude lista, relativos a ClaudeDir, os arquivos comuns a copiar
+// (sem links e sem o README.md da raiz).
+func arquivosClaude(c *Ctx) []string {
+	if c.ClaudeDir == "" {
+		return nil
+	}
+	var out []string
+	_ = c.WalkDir(c.ClaudeDir, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || !d.Type().IsRegular() {
+			return nil
+		}
+		rel, ok := winpath.Rel(c.ClaudeDir, p)
+		if !ok || strings.EqualFold(rel, "README.md") {
+			return nil
+		}
+		out = append(out, rel)
+		return nil
+	})
+	return out
+}
 
 // O deploy-dev se instala sozinho (install copia para
 // %LOCALAPPDATA%\Programs\deploy-dev e põe a pasta no PATH do usuário) e
