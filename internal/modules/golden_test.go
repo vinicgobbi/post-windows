@@ -231,6 +231,10 @@ func windowsLimpo() cenario {
 			"[bool](Get-CimInstance -ClassName Win32_Battery":     "False",
 		},
 		http: map[string]string{
+			"https://api.github.com/repos/storytold/craft-launcher/releases/latest": `{"tag_name":"v0.20.7","assets":[
+				{"name":"artcraft-launcher-0.20.7-windows-arm64.msi","browser_download_url":"https://github.com/storytold/craft-launcher/releases/download/v0.20.7/artcraft-launcher-0.20.7-windows-arm64.msi","digest":"sha256:` + sha + `"},
+				{"name":"artcraft-launcher-0.20.7-windows-x64-portable.zip","browser_download_url":"https://github.com/storytold/craft-launcher/releases/download/v0.20.7/artcraft-launcher-0.20.7-windows-x64-portable.zip","digest":"sha256:` + sha + `"},
+				{"name":"artcraft-launcher-0.20.7-windows-x64.msi","browser_download_url":"https://github.com/storytold/craft-launcher/releases/download/v0.20.7/artcraft-launcher-0.20.7-windows-x64.msi","digest":"sha256:` + sha + `"}]}`,
 			"https://api.github.com/repos/vinicgobbi/deploy-tools/releases/latest": `{"tag_name":"v1.0.0","assets":[
 				{"name":"deploy-dev-windows-amd64.exe","browser_download_url":"https://github.com/vinicgobbi/deploy-tools/releases/download/v1.0.0/deploy-dev-windows-amd64.exe","digest":"sha256:` + sha + `"},
 				{"name":"deploy-dev-windows-amd64.exe.sha256","browser_download_url":"https://github.com/vinicgobbi/deploy-tools/releases/download/v1.0.0/deploy-dev-windows-amd64.exe.sha256","digest":""}]}`,

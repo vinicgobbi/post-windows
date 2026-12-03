@@ -85,6 +85,7 @@ func All() []Module {
 		bitwarden,
 		apps,
 		jogos,
+		appsGitHub,
 		logitech,
 		// Desenvolvimento
 		gitGCM,

@@ -48,6 +48,23 @@ var Apps = []App{
 	{ID: "Mikrotik.Winbox", Nome: "WinBox"},
 }
 
+// AppGitHub é um app instalado pelo .msi da última release de um
+// repositório do GitHub (módulo "apps_github", o equivalente aos AppImages
+// do post-install), para os que não estão no winget.
+type AppGitHub struct {
+	Nome string
+	// Repo é o repositório do GitHub (dono/nome) com as releases.
+	Repo string
+	// Prefixo e Sufixo escolhem o asset pelo nome, sem a versão no meio.
+	Prefixo, Sufixo string
+}
+
+var AppsGitHub = []AppGitHub{
+	// O pacote "ArtCraft.ArtCraft" do winget é o app ArtCraft, não o
+	// launcher da suíte. O .msi instala por usuário.
+	{Nome: "ArtCraft Launcher", Repo: "storytold/craft-launcher", Prefixo: "artcraft-launcher-", Sufixo: "-windows-x64.msi"},
+}
+
 var Jogos = []App{
 	{ID: "Valve.Steam", Nome: "Steam"},
 	// O Heroic já cobre Epic Games, GOG e Amazon Games num cliente só — não
