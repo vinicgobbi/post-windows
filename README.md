@@ -58,7 +58,7 @@ ferramentas, então `--modules`/`--skip` valem igual:
 | `firefox` | só o Firefox: o Thunderbird fica de fora (o Outlook novo já vem com o Windows) |
 | `apps` / `jogos` | o equivalente aos `flatpaks` / `flatpaks_jogos`: os mesmos apps pelo winget (a lista e as exceções estão em [`internal/config/apps.go`](internal/config/apps.go)) |
 | `logitech` | Logi Options+, o equivalente ao `solaar` |
-| `git_gcm`, `vscode`, `go`, `claude_code`, `deploy_dev` | iguais, pelo winget (o VSCode com "Abrir com o Code" no Explorer, o equivalente da extensão do Nautilus) |
+| `git_gcm`, `vscode`, `go`, `claude_code`, `deploy_dev` | iguais, pelo winget (o `claude_code` também copia a configuração de `Claude\` para `%USERPROFILE%\.claude`) (o VSCode com "Abrir com o Code" no Explorer, o equivalente da extensão do Nautilus) |
 | `mise` / `node` / `rust` | mise pelo winget, com os shims no PATH; Node LTS + pnpm e Rust stable pelo mise (eza e topgrade como binários nativos, sem compilar) |
 | `php_sqlserver` | PHP 8.5, Composer, ODBC 18 e as DLLs oficiais do sqlsrv/pdo_sqlsrv (veja [PHP](#php-phpini-fora-da-pasta-do-pacote)) |
 | `ruby` | RubyInstaller com DevKit (e não o mise: é o caminho estável do Ruby no Windows) |
@@ -109,7 +109,7 @@ pode ser marcado ou desmarcado sozinho.
 | | `php_sqlserver` | PHP 8.5, Composer (instalador verificado por SHA-384), ODBC 18, `sqlsrv`/`pdo_sqlsrv` |
 | | `rust` | Rust stable pelo mise; eza e topgrade (binários nativos) |
 | | `ruby` | Ruby 3.4 com DevKit (`ridk install 3`), Bundler e Jekyll; `bundle install` em `vendor/bundle` |
-| | `claude_code` | Claude Code |
+| | `claude_code` | Claude Code, com a configuração de `Claude\` copiada para `~\.claude` |
 | | `deploy_dev` | deploy-dev (última release do deploy-tools, SHA-256 conferido) |
 | Rede e virtualização | `tailscale` | Tailscale |
 | | `ovpn` | OpenVPN GUI + perfis de `OVPN\` |
@@ -158,7 +158,7 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
 
 O `setup.ps1` se reabre como Administrador (UAC), baixa o executável da
 última release, confere o SHA-256 e executa apontando `OVPN\`,
-`Wallpapers\` e `logs\` para a pasta do repositório. Para fixar uma versão:
+`Claude\`, `Wallpapers\` e `logs\` para a pasta do repositório. Para fixar uma versão:
 `$env:POST_WINDOWS_VERSION = 'v2.0.0'; .\setup.ps1`. Qualquer flag é
 repassada ao executável (ex.: `.\setup.ps1 --dry-run`). O
 `-ExecutionPolicy Bypass` é necessário porque, por padrão, o Windows bloqueia
@@ -174,17 +174,19 @@ post-windows-windows-amd64.zip
 └── post-windows\
     ├── post-windows.exe  # executável
     ├── OVPN\README.md    # coloque aqui os .ovpn a importar
+    ├── Claude\README.md  # coloque aqui o CLAUDE.md (e o resto do ~\.claude)
     ├── Wallpapers\       # papéis de parede oferecidos na TUI
     ├── logs\             # logs de cada execução
     └── README.md
 ```
 
-Extraia, copie os `.ovpn` para `OVPN\` (opcional) e rode o
+Extraia, copie os `.ovpn` para `OVPN\` e o seu `CLAUDE.md` para `Claude\`
+(os dois opcionais) e rode o
 `post-windows.exe` num terminal (Windows Terminal, PowerShell ou cmd). Sem
 elevação, ele se reabre pelo UAC numa janela nova, com as mesmas flags; essa
 janela espera um Enter antes de fechar, para dar tempo de ler o resumo.
 
-Por padrão o executável procura `OVPN\` e `Wallpapers\` e grava em `logs\`
+Por padrão o executável procura `OVPN\`, `Claude\` e `Wallpapers\` e grava em `logs\`
 **ao lado dele mesmo**, então funciona a partir de qualquer pasta. A release
 também traz o `.exe` solto (`post-windows-windows-amd64.exe`, usado pelo
 `setup.ps1`) e um `.sha256` para cada arquivo.
@@ -247,7 +249,7 @@ apps) vira aviso, não falha: os demais apps do módulo continuam. Use
 | `--list` | lista os módulos e sai |
 | `--wallpaper NOME` | papel de parede a aplicar (nome do arquivo, ou `none` para não alterar); sem ela, a TUI pergunta |
 | `--devdrive-letter X` / `--devdrive-size GB` | letra e tamanho máximo do Dev Drive (padrão `D` e `150`; mínimo 50 GB) |
-| `--ovpn-dir` / `--wallpapers-dir` / `--log-dir` | pastas de `.ovpn`, papéis de parede e logs (padrão: `OVPN\`, `Wallpapers\` e `logs\` ao lado do executável) |
+| `--ovpn-dir` / `--claude-dir` / `--wallpapers-dir` / `--log-dir` | pastas de `.ovpn`, configuração do Claude Code, papéis de parede e logs (padrão: `OVPN\`, `Claude\`, `Wallpapers\` e `logs\` ao lado do executável) |
 | `--no-update-check` | não verifica se há versão nova do post-windows |
 | `--allow-untested-version` | segue, sem perguntar, numa versão do Windows mais nova que as testadas (por sua conta e risco) |
 | `--version` | mostra a versão |
@@ -267,8 +269,9 @@ Ao iniciar, o post-windows consulta a última release no GitHub (com prazo de
 Atualizar baixa o `.zip` da release, confere o SHA-256 (pelo `.sha256`
 publicado e pelo digest que o GitHub calcula) e substitui o executável.
 Quando ele roda de dentro do pacote da release (com `Wallpapers\` ao lado),
-atualiza também `Wallpapers\`, `README.md` e `OVPN\README.md` — os seus
-`.ovpn` e os `logs\` nunca são tocados. O Windows não deixa sobrescrever um
+atualiza também `Wallpapers\`, `README.md`, `OVPN\README.md` e
+`Claude\README.md` — os seus `.ovpn`, a sua configuração do Claude e os
+`logs\` nunca são tocados. O Windows não deixa sobrescrever um
 `.exe` em execução, então o atual é renomeado para `post-windows.exe.old` e
 apagado na próxima execução. A execução em andamento continua sendo a versão
 antiga: ao final, o programa mostra o comando para executar de novo (com as
@@ -289,6 +292,21 @@ Cada execução grava dois arquivos em `logs\`:
 
 As animações do winget (spinner e barras de progresso) ficam só no
 `.raw.log`, para não inundar a tela.
+
+## Configuração do Claude Code
+
+Antes de rodar, copie o seu `CLAUDE.md` para a pasta `Claude\` (veja
+`Claude\README.md`), junto com o que mais quiser levar para o
+`%USERPROFILE%\.claude` (`settings.json`, `agents\`, `commands\`,
+`skills\`...). Depois de instalar o Claude Code, o módulo `claude_code`:
+
+1. Copia todo o conteúdo de `Claude\`, mantendo as subpastas, para
+   `%USERPROFILE%\.claude`. Só o `Claude\README.md` não é copiado.
+2. Se um arquivo já existir lá e for diferente, renomeia o atual para
+   `<arquivo>.bak-AAAAMMDD-HHMMSS` antes de gravar o novo. Um arquivo igual
+   é só regravado, sem backup.
+
+Se `Claude\` estiver vazia, a cópia é pulada com um aviso.
 
 ## Dev Drive
 
@@ -550,7 +568,7 @@ Os commits seguem [Conventional Commits](https://www.conventionalcommits.org/)
    CHANGE` → major), atualizar o `CHANGELOG.md`, criar o commit `bump: ...` e a
    tag `vX.Y.Z` — sem commit `feat`/`fix`/breaking desde a última tag, para aqui;
 3. compila o `.exe` (`CGO_ENABLED=0`) para `windows/amd64`, com a versão
-   embutida, empacota o `.zip` com o executável + `OVPN\` + `Wallpapers\` +
+   embutida, empacota o `.zip` com o executável + `OVPN\` + `Claude\` + `Wallpapers\` +
    `logs\`, gera o atestado de proveniência dos dois e sobe tudo como artefato;
 4. publica a release da tag com o `.exe` solto, o `.zip` e os `.sha256`, e
    apaga os artefatos da action.
