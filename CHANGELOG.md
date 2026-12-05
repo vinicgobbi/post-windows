@@ -1,3 +1,14 @@
+## v2.4.0 (2026-12-05)
+
+### Feat
+
+- **windows**: controla a pesquisa pelos ajustes nativos do 26h2
+
+### Fix
+
+- **runner**: autentica as chamadas à api do github com token, quando houver
+- **runlog**: mostra a saída dos comandos como um terminal
+
 ## v2.3.0 (2026-12-05)
 
 ### Feat
