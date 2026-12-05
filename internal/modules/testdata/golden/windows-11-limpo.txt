@@ -134,7 +134,7 @@
 [INFO] [dry-run] (sem elevação) C:\Program Files\WindowsApps\Microsoft.DesktopAppInstaller_1.27\winget.exe install --id Spotify.Spotify -e --silent --accept-source-agreements --accept-package-agreements --disable-interactivity
 [OK] Spotify instalado.
 [INFO] Instalando WhatsApp...
-[INFO] [dry-run] (sem elevação) C:\Program Files\WindowsApps\Microsoft.DesktopAppInstaller_1.27\winget.exe install --id WhatsApp.WhatsApp -e --silent --accept-source-agreements --accept-package-agreements --disable-interactivity
+[INFO] [dry-run] winget install --id 9NKSQGP7F2NH -e --silent --accept-source-agreements --accept-package-agreements --disable-interactivity --source msstore
 [OK] WhatsApp instalado.
 [INFO] Instalando VLC...
 [INFO] [dry-run] winget install --id VideoLAN.VLC -e --silent --accept-source-agreements --accept-package-agreements --disable-interactivity
