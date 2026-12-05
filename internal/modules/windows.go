@@ -15,14 +15,16 @@ const (
 	keyExplorerAdv = `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced`
 	keyPersonalize = `HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize`
 	keySearch      = `HKCU\Software\Microsoft\Windows\CurrentVersion\Search`
-	keyRun         = `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`
+	// keySearchSettings guarda as preferências da Pesquisa do Windows.
+	keySearchSettings = `HKCU\Software\Microsoft\Windows\CurrentVersion\SearchSettings`
+	keyRun            = `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`
 )
 
 var customizacaoWindows = Module{
 	ID:    "customizacao_windows",
 	Grupo: GrupoWindows,
 	Title: "Customização visual do Windows",
-	Desc:  "Tema escuro, mostrar extensões de arquivo, menu Iniciar centralizado, ocultar a barra de pesquisa, desativar as recomendações do menu Iniciar (Widgets fica) e Explorer abrindo em \"Este Computador\", sem recentes/frequentes no Acesso Rápido",
+	Desc:  "Tema escuro, mostrar extensões de arquivo, menu Iniciar centralizado, ocultar a barra de pesquisa, pesquisa sem sugestões da web e da Microsoft Store nem destaques (pelos controles nativos, no lugar das políticas antigas), desativar as recomendações do menu Iniciar (Widgets fica) e Explorer abrindo em \"Este Computador\", sem recentes/frequentes no Acesso Rápido",
 	Run: func(c *Ctx) error {
 		c.Log.Infof("Aplicando tema escuro e ajustes do Explorer...")
 		err := step(
@@ -56,6 +58,23 @@ var customizacaoWindows = Module{
 			},
 			// Esconde a pesquisa da barra de tarefas (o Widgets fica).
 			func() error { return c.SetDWord(keySearch, "SearchboxTaskbarMode", 0) },
+			// Pesquisa sem sugestões da web (Bing) nem da Microsoft Store: os
+			// controles de Configurações > Privacidade e segurança > Pesquisa
+			// > "Mostrar resultados de pesquisa sugeridos" (Windows 11 26H2).
+			// Valores conferidos comparando o registro antes e depois de
+			// desligá-los; versões sem esses controles ignoram os valores.
+			//
+			// IsDynamicSearchBoxEnabled é o "Mostrar destaques da pesquisa"
+			// (quiz, palavra do dia, tendências) da Pesquisa anterior. A
+			// Pesquisa redesenhada do 26H2 não tem mais os destaques (nem o
+			// controle) e ignora o valor; ele vale onde ela ainda não chegou.
+			func() error {
+				return c.SetDWords(keySearchSettings, map[string]uint32{
+					"IsWebSuggestionsEnabled": 0, "IsStoreSuggestionsEnabled": 0,
+					"IsDynamicSearchBoxEnabled": 0,
+				})
+			},
+			func() error { return limparPesquisaAntiga(c) },
 			func() error {
 				return c.SetDWord(`HKLM\SOFTWARE\Policies\Microsoft\Windows\Explorer`, "HideRecommendedSection", 1)
 			},
@@ -82,9 +101,33 @@ var customizacaoWindows = Module{
 		if !c.DryRun {
 			reabrirExplorer(c)
 		}
-		c.Log.Successf("Tema escuro (transparência mantida), extensões de arquivo visíveis, menu centralizado, pesquisa oculta, recomendações do menu Iniciar desativadas e Explorer em \"Este Computador\".")
+		c.Log.Successf("Tema escuro (transparência mantida), extensões de arquivo visíveis, menu centralizado, pesquisa oculta e sem sugestões da web/Store nem destaques, recomendações do menu Iniciar desativadas e Explorer em \"Este Computador\".")
 		return nil
 	},
+}
+
+// pesquisaAntiga são os valores com que o antigo módulo "debloat" (removido
+// na v2.0) desligava a pesquisa na web, os destaques e a Cortana. Eles
+// continuam gravados nas máquinas onde ele rodou, e as políticas (HKLM)
+// travam os controles nativos de Configurações > Pesquisa ("gerenciado pela
+// organização"). Apagados, só os valores de keySearchSettings valem.
+var pesquisaAntiga = []struct{ key, nome string }{
+	{`HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search`, "DisableWebSearch"},
+	{`HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search`, "ConnectedSearchUseWeb"},
+	{`HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search`, "EnableDynamicContentInWSB"},
+	{keySearch, "BingSearchEnabled"},
+	{keySearch, "CortanaConsent"},
+}
+
+// limparPesquisaAntiga apaga os valores de pesquisaAntiga (os que não
+// existem são ignorados).
+func limparPesquisaAntiga(c *Ctx) error {
+	for _, v := range pesquisaAntiga {
+		if err := c.DeleteValue(v.key, v.nome); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // reabrirExplorer espera o Windows reiniciar o shell sozinho (AutoRestartShell)

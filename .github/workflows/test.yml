@@ -51,6 +51,11 @@ jobs:
           if ($erros) { $erros | ForEach-Object { Write-Error $_.ToString() }; exit 1 }
       - name: Smoke test (--version, --list, --dry-run)
         shell: powershell
+        # O --dry-run consulta a API do GitHub (últimas releases). Sem token,
+        # o limite é por IP, compartilhado entre os runners, e estoura com
+        # HTTP 403; o token do workflow (contents: read) tem limite próprio.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           go build -o post-windows.exe ./cmd/post-windows
           .\post-windows.exe --version

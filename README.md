@@ -117,7 +117,7 @@ pode ser marcado ou desmarcado sozinho.
 | | `ovpn` | OpenVPN GUI + perfis de `OVPN\` |
 | | `virtualbox` | VirtualBox (avisa se VT-x/AMD-V estiver desligado ou o Hyper-V ligado) |
 | Windows e aparência | `papel_parede` | aplica o papel de parede escolhido |
-| | `customizacao_windows` | tema escuro, extensões de arquivo, menu centralizado, sem pesquisa na barra, sem "Recomendado", Explorer em "Este Computador" e sem recentes/frequentes |
+| | `customizacao_windows` | tema escuro, extensões de arquivo, menu centralizado, sem pesquisa na barra, pesquisa sem sugestões da web e da Microsoft Store nem destaques, sem "Recomendado", Explorer em "Este Computador" e sem recentes/frequentes |
 | | `performance` | pasta Projects no Acesso Rápido, Delivery Optimization, Storage Sense, apps na inicialização desativados, Edge/Chrome sem segundo plano, verificação do Defender limitada a 30% de CPU, apps em segundo plano só do usuário (sem afetar o Family Safety), NTFS/TRIM, Defender/indexação, modo "Melhor desempenho" na tomada, hibernação (só desktop) |
 | Finalização | `limpeza` | temporários, componentes antigos do Windows (DISM, sem `/ResetBase`), cache do Delivery Optimization e do Chocolatey |
 
