@@ -1,3 +1,18 @@
+## v2.3.0 (2026-12-05)
+
+### Feat
+
+- **bootstrap**: atualiza o winget antes das instalações
+
+### Fix
+
+- **virtualbox**: não acusa vt-x desligado com hipervisor ativo
+- **limpeza**: trata a reinicialização pendente na limpeza do dism
+- **apps**: instala o whatsapp pela microsoft store
+- **mise**: falha o módulo quando o mise não é instalado
+- **winget**: repete instalações interrompidas e sem elevação no 0x8A15007D
+- **runner**: interpreta o código de saída com sinal no windows
+
 ## v2.2.0 (2026-12-03)
 
 ### Feat
