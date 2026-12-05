@@ -1,9 +1,11 @@
 # Cenário windows-11-limpo: Windows 11 Pro 25H2 (build 26200.7171, amd64), dry-run
 
 == bootstrap (Preparar ambiente)
-[INFO] Preparando o ambiente (winget, NuGet, PSGallery)...
-[INFO] [dry-run] winget source update
+[INFO] Preparando o ambiente (NuGet, PSGallery, winget)...
 [INFO] [dry-run] powershell: if (-not (Get-PackageProvider -ListAvailable -Name NuGet -ErrorAction SilentlyContinue)) {; Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force | Out-Null; }; if ((Get-PSRepository -Name PSGallery).InstallationPolicy -ne 'Trusted') {; Set-PSRepository -Name PSGallery -InstallationPolicy Trusted; }
+[INFO] Atualizando o winget (App Installer) antes das instalações...
+[INFO] [dry-run] powershell: if (-not (Get-Module -ListAvailable -Name Microsoft.WinGet.Client)) {; Install-Module -Name Microsoft.WinGet.Client -Force -Scope AllUsers; }; Import-Module Microsoft.WinGet.Client; $antes = winget --version; Repair-WinGetPackageManager -Latest -Force | Out-Null; $depois = winget --version; if ($antes -eq $depois) { "winget $depois (já era a versão mais recente)" } else { "winget $antes -> $depois" }
+[INFO] [dry-run] winget source update
 [OK] Ambiente preparado.
 
 == atualizacao (Atualizar o Windows)
@@ -134,7 +136,7 @@
 [INFO] [dry-run] (sem elevação) C:\Program Files\WindowsApps\Microsoft.DesktopAppInstaller_1.27\winget.exe install --id Spotify.Spotify -e --silent --accept-source-agreements --accept-package-agreements --disable-interactivity
 [OK] Spotify instalado.
 [INFO] Instalando WhatsApp...
-[INFO] [dry-run] (sem elevação) C:\Program Files\WindowsApps\Microsoft.DesktopAppInstaller_1.27\winget.exe install --id WhatsApp.WhatsApp -e --silent --accept-source-agreements --accept-package-agreements --disable-interactivity
+[INFO] [dry-run] winget install --id 9NKSQGP7F2NH -e --silent --accept-source-agreements --accept-package-agreements --disable-interactivity --source msstore
 [OK] WhatsApp instalado.
 [INFO] Instalando VLC...
 [INFO] [dry-run] winget install --id VideoLAN.VLC -e --silent --accept-source-agreements --accept-package-agreements --disable-interactivity

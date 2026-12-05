@@ -11,14 +11,12 @@ var bootstrap = Module{
 	ID:    "bootstrap",
 	Grupo: GrupoSistema,
 	Title: "Preparar ambiente",
-	Desc:  "Atualiza as fontes do winget e prepara NuGet/PSGallery para os demais módulos",
+	Desc:  "Prepara NuGet/PSGallery, atualiza o winget (App Installer) e as fontes dele para os demais módulos",
 	Run: func(c *Ctx) error {
-		c.Log.Infof("Preparando o ambiente (winget, NuGet, PSGallery)...")
-		if err := c.Run("winget", "source", "update"); err != nil {
-			return err
-		}
-		// O Install-Module do PSWindowsUpdate depende do provider NuGet; e
-		// confiar na PSGallery evita o prompt "repositório não confiável".
+		c.Log.Infof("Preparando o ambiente (NuGet, PSGallery, winget)...")
+		// O Install-Module (do PSWindowsUpdate e do Microsoft.WinGet.Client)
+		// depende do provider NuGet; e confiar na PSGallery evita o prompt
+		// "repositório não confiável".
 		err := c.PowerShell(`if (-not (Get-PackageProvider -ListAvailable -Name NuGet -ErrorAction SilentlyContinue)) {
     Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force | Out-Null
 }
@@ -28,9 +26,39 @@ if ((Get-PSRepository -Name PSGallery).InstallationPolicy -ne 'Trusted') {
 		if err != nil {
 			return err
 		}
+		if err := atualizarWinget(c); err != nil {
+			return err
+		}
+		if err := c.Run("winget", "source", "update"); err != nil {
+			return err
+		}
 		c.Log.Successf("Ambiente preparado.")
 		return nil
 	},
+}
+
+// atualizarWinget leva o App Installer (que traz o winget) à versão mais
+// recente ANTES de qualquer instalação. Num Windows recém-instalado, a
+// Microsoft Store atualiza o App Installer sozinha minutos depois do
+// primeiro login; se isso cai no meio da execução, o winget em andamento é
+// encerrado (0x80004004, ou o instalador morre sem código) e os próximos
+// nem iniciam até o update terminar. Atualizado aqui, a Store não tem mais
+// o que atualizar. Usa o Repair-WinGetPackageManager do módulo oficial
+// Microsoft.WinGet.Client, que também instala as dependências do App
+// Installer (VCLibs, UI.Xaml, Windows App Runtime). Falhar aqui só gera
+// aviso: o winget atual continua funcionando, e o installApp tolera a
+// atualização no meio (ver tentativasWinget).
+func atualizarWinget(c *Ctx) error {
+	c.Log.Infof("Atualizando o winget (App Installer) antes das instalações...")
+	err := c.PowerShell(`if (-not (Get-Module -ListAvailable -Name Microsoft.WinGet.Client)) {
+    Install-Module -Name Microsoft.WinGet.Client -Force -Scope AllUsers
+}
+Import-Module Microsoft.WinGet.Client
+$antes = winget --version
+Repair-WinGetPackageManager -Latest -Force | Out-Null
+$depois = winget --version
+if ($antes -eq $depois) { "winget $depois (já era a versão mais recente)" } else { "winget $antes -> $depois" }`)
+	return c.avisarFalha(err, "Não consegui atualizar o winget; se a Microsoft Store atualizá-lo durante a execução, as instalações serão repetidas")
 }
 
 var atualizacao = Module{
@@ -82,6 +110,10 @@ $updates | ForEach-Object { 'UPD ' + $_.Title }
 	},
 }
 
+// dismOperacoesPendentes é o 0x800F0806 (CBS_E_PENDING) do DISM: há
+// atualizações instaladas esperando a reinicialização do Windows.
+const dismOperacoesPendentes = -2146498554
+
 var limpeza = Module{
 	ID:    "limpeza",
 	Grupo: GrupoFinalizacao,
@@ -109,9 +141,16 @@ var limpeza = Module{
 		// Update. Sem /ResetBase de propósito: as atualizações continuam
 		// desinstaláveis.
 		c.Log.Infof("Limpando versões antigas dos componentes do Windows (pode levar alguns minutos)...")
-		if err := c.avisarFalha(c.Run("Dism.exe", "/Online", "/Cleanup-Image", "/StartComponentCleanup"),
-			"O DISM não concluiu a limpeza dos componentes"); err != nil {
-			return err
+		code, err := c.ExitCode("Dism.exe", "/Online", "/Cleanup-Image", "/StartComponentCleanup")
+		switch {
+		case err != nil:
+			if err := c.avisarFalha(err, "O DISM não concluiu a limpeza dos componentes"); err != nil {
+				return err
+			}
+		case code == dismOperacoesPendentes:
+			c.Log.Infof("A limpeza dos componentes fica para depois: há atualizações aguardando a reinicialização do Windows (rode este módulo de novo depois de reiniciar).")
+		case code != 0:
+			c.Log.Warnf("O DISM não concluiu a limpeza dos componentes (código 0x%08X).", uint32(int32(code)))
 		}
 		c.Log.Successf("Limpeza concluída.")
 		return nil

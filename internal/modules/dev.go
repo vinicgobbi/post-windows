@@ -3,6 +3,7 @@ package modules
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"io/fs"
 	"strings"
 	"time"
@@ -84,6 +85,11 @@ var mise = Module{
 	Run: func(c *Ctx) error {
 		if err := c.installApp(config.App{ID: "jdx.mise", Nome: "mise"}); err != nil {
 			return err
+		}
+		// installApp só avisa quando o winget falha; sem o mise, Node e
+		// Rust (que dependem deste módulo) precisam ser pulados.
+		if !c.DryRun && !c.Exists("mise") {
+			return errors.New("mise não encontrado no PATH após a instalação (veja o aviso do winget acima)")
 		}
 		if err := c.AddToUserPath(shimsMise(c)); err != nil {
 			return err

@@ -36,10 +36,13 @@ var Apps = []App{
 	{ID: "ONLYOFFICE.DesktopEditors", Nome: "OnlyOffice Desktop Editors"},
 	{ID: "Telegram.TelegramDesktop", Nome: "Telegram"},
 	{ID: "Vencord.Vesktop", Nome: "Vesktop (Discord + Vencord já embutido)"},
-	// Spotify e WhatsApp falham ao instalar via winget elevado: precisam
-	// rodar como o usuário padrão. O WhatsApp é o equivalente do ZapZap.
+	// O Spotify falha ao instalar via winget elevado: precisa rodar como o
+	// usuário padrão.
 	{ID: "Spotify.Spotify", Nome: "Spotify", UserScope: true},
-	{ID: "WhatsApp.WhatsApp", Nome: "WhatsApp", UserScope: true},
+	// O pacote "WhatsApp.WhatsApp" saiu do repositório do winget (0x8A150014,
+	// nenhum pacote encontrado): o app oficial agora vem da Microsoft Store.
+	// É o equivalente do ZapZap.
+	{ID: "9NKSQGP7F2NH", Nome: "WhatsApp", Source: "msstore"},
 	{ID: "VideoLAN.VLC", Nome: "VLC"},
 	{ID: "OBSProject.OBSStudio", Nome: "OBS Studio"},
 	{ID: "qBittorrent.qBittorrent", Nome: "qBittorrent"},

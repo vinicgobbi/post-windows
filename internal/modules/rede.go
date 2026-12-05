@@ -57,7 +57,12 @@ var virtualbox = Module{
 	Title: "VirtualBox",
 	Desc:  "Gerenciador de máquinas virtuais VirtualBox (o equivalente ao virt-manager); funciona em qualquer edição, inclusive Home",
 	Run: func(c *Ctx) error {
-		if out, err := c.PSOutput(`(Get-CimInstance Win32_Processor | Select-Object -First 1).VirtualizationFirmwareEnabled`); err == nil && strings.EqualFold(out, "False") {
+		// Com um hipervisor rodando (Hyper-V, ou o VBS/Integridade de
+		// Memória, ligados por padrão no Windows 11), o próprio Windows roda
+		// como convidado e o Win32_Processor informa
+		// VirtualizationFirmwareEnabled = False mesmo com o VT-x ligado na
+		// BIOS. Hipervisor presente já prova que o VT-x está habilitado.
+		if out, err := c.PSOutput(`if ((Get-CimInstance Win32_ComputerSystem).HypervisorPresent) { 'True' } else { (Get-CimInstance Win32_Processor | Select-Object -First 1).VirtualizationFirmwareEnabled }`); err == nil && strings.EqualFold(out, "False") {
 			c.Log.Warnf("Virtualização por hardware (VT-x/AMD-V) não está habilitada na BIOS/UEFI — o VirtualBox pode não funcionar direito.")
 		}
 		if out, err := c.PSOutput(`(Get-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V-All -ErrorAction SilentlyContinue).State`); err == nil && out == "Enabled" {

@@ -3,6 +3,7 @@ package modules
 import (
 	"encoding/json"
 	"strings"
+	"time"
 
 	"github.com/vinicgobbi/post-windows/internal/config"
 	"github.com/vinicgobbi/post-windows/internal/winpath"
@@ -15,6 +16,22 @@ const (
 	wingetInstallAlreadyInstall = -1978334963 // 0x8A15010D: outra versão já instalada
 	wingetRebootToFinish        = -1978334967 // 0x8A150109: reinicie para concluir
 	wingetRebootInitiated       = -1978334965 // 0x8A15010B
+	// 0x8A15007D: "not permitted from an administrator context on packages
+	// installed within the user scope". Desde o winget 1.30, o winget
+	// elevado recusa pacotes portáteis/zip (mise, PHP, Claude Code, WinBox),
+	// que instalam no escopo do usuário.
+	wingetAdminEscopoUsuario = -1978335107
+	// 0x80004004 (E_ABORT): o winget foi encerrado no meio, o que acontece
+	// quando o App Installer se atualiza sozinho durante a execução.
+	wingetAbortado = -2147467260
+)
+
+// tentativasWinget e esperaWinget limitam a espera pelo App Installer
+// quando ele se atualiza no meio da execução (o winget em andamento é
+// encerrado e os próximos nem iniciam até o update terminar).
+const (
+	tentativasWinget = 3
+	esperaWinget     = 30 * time.Second
 )
 
 // wingetCache é a lista de pacotes instalados, montada uma vez só (cada
@@ -97,12 +114,21 @@ func (c *Ctx) installApp(app config.App) error {
 	}
 	args = append(args, app.Args...)
 
-	var code int
-	var err error
-	if app.UserScope {
-		code, err = c.Deelevated(wingetExe(c), args...)
-	} else {
-		code, err = c.ExitCode("winget", args...)
+	code, err := c.rodarWinget(app.UserScope, args)
+	for i := 1; i < tentativasWinget && (err != nil || code == wingetAbortado) && c.Ctx.Err() == nil; i++ {
+		c.Log.Infof("O winget foi interrompido ou não iniciou (o App Installer pode estar se atualizando); tentando %s de novo em %s...",
+			app.Nome, esperaWinget)
+		select {
+		case <-c.Ctx.Done():
+		case <-time.After(esperaWinget):
+		}
+		if c.Ctx.Err() == nil {
+			code, err = c.rodarWinget(app.UserScope, args)
+		}
+	}
+	if err == nil && code == wingetAdminEscopoUsuario && !app.UserScope {
+		c.Log.Infof("O winget recusou instalar %s como Administrador (pacote do escopo do usuário); tentando sem elevação...", app.Nome)
+		code, err = c.rodarWinget(true, args)
 	}
 	if err != nil && c.Ctx.Err() != nil {
 		return c.Ctx.Err()
@@ -129,6 +155,14 @@ func (c *Ctx) installApp(app config.App) error {
 		c.RefreshPath()
 	}
 	return nil
+}
+
+// rodarWinget executa o winget com args, sem elevação quando semElevacao.
+func (c *Ctx) rodarWinget(semElevacao bool, args []string) (int, error) {
+	if semElevacao {
+		return c.Deelevated(wingetExe(c), args...)
+	}
+	return c.ExitCode("winget", args...)
 }
 
 func (c *Ctx) installApps(apps []config.App) error {

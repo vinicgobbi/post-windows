@@ -117,10 +117,18 @@ func (r *Runner) ExitCode(name string, args ...string) (int, error) {
 	case err == nil:
 		return 0, nil
 	case errors.As(err, &exitErr):
-		return exitErr.ExitCode(), nil
+		return codigoComSinal(exitErr.ExitCode()), nil
 	default:
 		return -1, err
 	}
+}
+
+// codigoComSinal converte o código de saída para int32 com sinal. No Windows
+// o exec devolve o DWORD sem sinal (0x8A15002B vira 2316632107, e não
+// -1978335189), e os códigos HRESULT do winget e do DISM só batem com as
+// constantes quando interpretados com sinal.
+func codigoComSinal(code int) int {
+	return int(int32(uint32(code)))
 }
 
 // Try executa um comando que altera o sistema sem mostrar a saída na tela
@@ -300,7 +308,7 @@ try {
 	}
 	// LastTaskResult vem como inteiro sem sinal (ex.: 2316632107); converte
 	// para o mesmo int32 com sinal que o exec devolveria.
-	return int(int32(uint32(code))), nil
+	return codigoComSinal(int(code)), nil
 }
 
 // ---- Registro ----
