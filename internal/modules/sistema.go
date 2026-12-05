@@ -82,6 +82,10 @@ $updates | ForEach-Object { 'UPD ' + $_.Title }
 	},
 }
 
+// dismOperacoesPendentes é o 0x800F0806 (CBS_E_PENDING) do DISM: há
+// atualizações instaladas esperando a reinicialização do Windows.
+const dismOperacoesPendentes = -2146498554
+
 var limpeza = Module{
 	ID:    "limpeza",
 	Grupo: GrupoFinalizacao,
@@ -109,9 +113,16 @@ var limpeza = Module{
 		// Update. Sem /ResetBase de propósito: as atualizações continuam
 		// desinstaláveis.
 		c.Log.Infof("Limpando versões antigas dos componentes do Windows (pode levar alguns minutos)...")
-		if err := c.avisarFalha(c.Run("Dism.exe", "/Online", "/Cleanup-Image", "/StartComponentCleanup"),
-			"O DISM não concluiu a limpeza dos componentes"); err != nil {
-			return err
+		code, err := c.ExitCode("Dism.exe", "/Online", "/Cleanup-Image", "/StartComponentCleanup")
+		switch {
+		case err != nil:
+			if err := c.avisarFalha(err, "O DISM não concluiu a limpeza dos componentes"); err != nil {
+				return err
+			}
+		case code == dismOperacoesPendentes:
+			c.Log.Infof("A limpeza dos componentes fica para depois: há atualizações aguardando a reinicialização do Windows (rode este módulo de novo depois de reiniciar).")
+		case code != 0:
+			c.Log.Warnf("O DISM não concluiu a limpeza dos componentes (código 0x%08X).", uint32(int32(code)))
 		}
 		c.Log.Successf("Limpeza concluída.")
 		return nil
