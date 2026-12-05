@@ -558,6 +558,7 @@ func (r *Runner) Get(url string, timeout time.Duration) ([]byte, error) {
 		return nil, err
 	}
 	req.Header.Set("User-Agent", "post-windows")
+	autenticarGitHub(req)
 	client := getClient
 	if r.Host != nil {
 		client = &http.Client{Transport: r.Host.Transport(), CheckRedirect: semDowngrade}
@@ -575,6 +576,24 @@ func (r *Runner) Get(url string, timeout time.Duration) ([]byte, error) {
 		return nil, fmt.Errorf("GET %s: resposta maior que %d MiB", url, maxGet>>20)
 	}
 	return body, err
+}
+
+// autenticarGitHub manda o token de GITHUB_TOKEN (ou GH_TOKEN), quando
+// houver, nas chamadas à API do GitHub. Sem token, o limite é de 60
+// requisições por hora por IP, que estoura nos runners do GitHub Actions
+// (IPs compartilhados) com HTTP 403; com o token do workflow, é por
+// repositório. Só vai para api.github.com: o Go não repassa o Authorization
+// num redirecionamento para outro domínio.
+func autenticarGitHub(req *http.Request) {
+	if req.URL.Scheme != "https" || req.URL.Host != "api.github.com" {
+		return
+	}
+	for _, v := range []string{"GITHUB_TOKEN", "GH_TOKEN"} {
+		if t := os.Getenv(v); t != "" {
+			req.Header.Set("Authorization", "Bearer "+t)
+			return
+		}
+	}
 }
 
 // Download baixa uma URL para dest com algumas tentativas antes de desistir,
