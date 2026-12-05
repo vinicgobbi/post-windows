@@ -18,6 +18,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"github.com/charmbracelet/x/ansi"
 )
 
 type Level int
@@ -148,8 +150,8 @@ func (l *Logger) RawWrite(s string) {
 }
 
 // OutputWriter devolve um io.Writer para a saída de um comando externo: os
-// bytes vão crus para o .raw.log e cada linha (quebrada em \n ou \r, para
-// barras de progresso) é repassada ao sink como Output.
+// bytes vão crus para o .raw.log e cada linha é repassada ao sink como
+// Output, como um terminal a mostraria (ver processar).
 func (l *Logger) OutputWriter() io.WriteCloser {
 	return &lineWriter{l: l}
 }
@@ -167,27 +169,57 @@ func (w *lineWriter) Write(p []byte) (int, error) {
 	w.l.mu.Unlock()
 
 	w.buf = append(w.buf, p...)
+	w.processar(false)
+	return len(p), nil
+}
+
+func (w *lineWriter) Close() error {
+	w.processar(true)
+	return nil
+}
+
+// processar repassa as linhas completas de buf. Um \r sozinho volta o
+// cursor ao início da linha para redesenhá-la (barras de progresso e
+// spinners do winget, do oh-my-posh etc.): o trecho antes dele seria
+// sobrescrito num terminal, então não vai para a tela. Já \r\n e \r\r\n
+// (comuns em programas do Windows) terminam a linha. Sem fim, um \r no fim
+// do buffer espera o próximo Write para saber o que vem depois dele.
+func (w *lineWriter) processar(fim bool) {
 	for {
 		i := strings.IndexAny(string(w.buf), "\r\n")
 		if i < 0 {
 			break
 		}
-		w.flushLine(string(w.buf[:i]))
-		w.buf = w.buf[i+1:]
+		if w.buf[i] == '\n' {
+			w.flushLine(string(w.buf[:i]))
+			w.buf = w.buf[i+1:]
+			continue
+		}
+		j := i
+		for j < len(w.buf) && w.buf[j] == '\r' {
+			j++
+		}
+		switch {
+		case j == len(w.buf) && !fim:
+			return
+		case j == len(w.buf) || w.buf[j] == '\n':
+			w.flushLine(string(w.buf[:i]))
+			w.buf = w.buf[min(j+1, len(w.buf)):]
+		default:
+			w.buf = w.buf[j:]
+		}
 	}
-	return len(p), nil
-}
-
-func (w *lineWriter) Close() error {
-	if len(w.buf) > 0 {
+	if fim && len(w.buf) > 0 {
 		w.flushLine(string(w.buf))
 		w.buf = nil
 	}
-	return nil
 }
 
 func (w *lineWriter) flushLine(line string) {
-	line = strings.TrimRight(line, " \t")
+	// Sequências de controle (cor, apagar linha, esconder o cursor, os
+	// OSC de progresso do Windows Terminal) ficam só no .raw.log: na TUI,
+	// as que mexem no cursor bagunçariam o resto da tela.
+	line = strings.TrimRight(ansi.Strip(line), " \t")
 	if line == "" || progresso(line) {
 		return
 	}
