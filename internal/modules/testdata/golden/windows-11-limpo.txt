@@ -311,11 +311,19 @@
 [INFO] [dry-run] registro HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\ShowFrequent = 0
 [INFO] [dry-run] registro HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\ShowRecent = 0
 [INFO] [dry-run] registro HKCU\Software\Microsoft\Windows\CurrentVersion\Search\SearchboxTaskbarMode = 0
+[INFO] [dry-run] registro HKCU\Software\Microsoft\Windows\CurrentVersion\SearchSettings\IsDynamicSearchBoxEnabled = 0
+[INFO] [dry-run] registro HKCU\Software\Microsoft\Windows\CurrentVersion\SearchSettings\IsStoreSuggestionsEnabled = 0
+[INFO] [dry-run] registro HKCU\Software\Microsoft\Windows\CurrentVersion\SearchSettings\IsWebSuggestionsEnabled = 0
+[INFO] [dry-run] apagar registro HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search\DisableWebSearch
+[INFO] [dry-run] apagar registro HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search\ConnectedSearchUseWeb
+[INFO] [dry-run] apagar registro HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search\EnableDynamicContentInWSB
+[INFO] [dry-run] apagar registro HKCU\Software\Microsoft\Windows\CurrentVersion\Search\BingSearchEnabled
+[INFO] [dry-run] apagar registro HKCU\Software\Microsoft\Windows\CurrentVersion\Search\CortanaConsent
 [INFO] [dry-run] registro HKLM\SOFTWARE\Policies\Microsoft\Windows\Explorer\HideRecommendedSection = 1
 [INFO] [dry-run] taskkill /F /IM explorer.exe
 [INFO] [dry-run] taskkill /F /IM SearchHost.exe
 [INFO] [dry-run] taskkill /F /IM StartMenuExperienceHost.exe
-[OK] Tema escuro (transparência mantida), extensões de arquivo visíveis, menu centralizado, pesquisa oculta, recomendações do menu Iniciar desativadas e Explorer em "Este Computador".
+[OK] Tema escuro (transparência mantida), extensões de arquivo visíveis, menu centralizado, pesquisa oculta e sem sugestões da web/Store nem destaques, recomendações do menu Iniciar desativadas e Explorer em "Este Computador".
 
 == performance (Otimizações de desempenho)
 [INFO] Aplicando otimizações de desempenho (sem mexer em efeitos visuais)...
