@@ -1,3 +1,9 @@
+## v2.5.0 (2026-12-07)
+
+### Feat
+
+- **ferramentas**: instala o gitea cli 2.x pelo dl.gitea.com
+
 ## v2.4.0 (2026-12-05)
 
 ### Feat
