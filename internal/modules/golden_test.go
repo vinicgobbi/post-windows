@@ -231,6 +231,8 @@ func windowsLimpo() cenario {
 			"[bool](Get-CimInstance -ClassName Win32_Battery":     "False",
 		},
 		http: map[string]string{
+			"https://dl.gitea.com/gitea-cli/version.json":                                   `{"latest":{"version":"2.1.0"}}`,
+			"https://dl.gitea.com/gitea-cli/2.1.0/gitea-cli-2.1.0-windows-amd64.exe.sha256": sha + "  gitea-cli-2.1.0-windows-amd64.exe\n",
 			"https://api.github.com/repos/storytold/craft-launcher/releases/latest": `{"tag_name":"v0.20.7","assets":[
 				{"name":"artcraft-launcher-0.20.7-windows-arm64.msi","browser_download_url":"https://github.com/storytold/craft-launcher/releases/download/v0.20.7/artcraft-launcher-0.20.7-windows-arm64.msi","digest":"sha256:` + sha + `"},
 				{"name":"artcraft-launcher-0.20.7-windows-x64-portable.zip","browser_download_url":"https://github.com/storytold/craft-launcher/releases/download/v0.20.7/artcraft-launcher-0.20.7-windows-x64-portable.zip","digest":"sha256:` + sha + `"},

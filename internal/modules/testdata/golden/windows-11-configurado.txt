@@ -35,9 +35,6 @@
 [INFO] Instalando GitHub CLI...
 [INFO] [dry-run] winget install --id GitHub.cli -e --silent --accept-source-agreements --accept-package-agreements --disable-interactivity
 [OK] GitHub CLI instalado.
-[INFO] Instalando Gitea CLI (tea)...
-[INFO] [dry-run] winget install --id Gitea.tea -e --silent --accept-source-agreements --accept-package-agreements --disable-interactivity
-[OK] Gitea CLI (tea) instalado.
 [INFO] Instalando bat...
 [INFO] [dry-run] winget install --id sharkdp.bat -e --silent --accept-source-agreements --accept-package-agreements --disable-interactivity
 [OK] bat instalado.
@@ -50,6 +47,11 @@
 [INFO] Instalando Nmap via Chocolatey...
 [INFO] [dry-run] choco install nmap -y --no-progress
 [OK] Nmap instalado (Chocolatey).
+[INFO] Instalando o Gitea CLI (gt)...
+[INFO] [dry-run] criar pasta C:\Users\ana\AppData\Local\Programs\gitea-cli
+[INFO] [dry-run] baixar https://dl.gitea.com/gitea-cli/2.1.0/gitea-cli-2.1.0-windows-amd64.exe -> C:\Users\ana\AppData\Local\Programs\gitea-cli\gt.exe
+[INFO] [dry-run] acrescentar C:\Users\ana\AppData\Local\Programs\gitea-cli ao Path do usuário
+[OK] Gitea CLI 2.1.0 instalado (comando gt).
 [INFO] Instalando Python 3.14...
 [INFO] [dry-run] winget install --id Python.Python.3.14 -e --silent --accept-source-agreements --accept-package-agreements --disable-interactivity
 [OK] Python 3.14 instalado.

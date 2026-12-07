@@ -94,7 +94,7 @@ pode ser marcado ou desmarcado sozinho.
 | Sistema | `bootstrap` | atualiza as fontes do winget e prepara NuGet/PSGallery |
 | | `atualizacao` | PSWindowsUpdate + atualizações pendentes (sem reiniciar; avisa no final) |
 | | `dev_drive` | Dev Drive (VHDX dinâmico em ReFS) para Projects e os caches de npm/Composer/pip/Cargo — veja abaixo |
-| Terminal | `ferramentas` | GitHub CLI, Gitea CLI (`tea`), bat, btop4win, FFmpeg, Nmap (Chocolatey), Python 3.14 + pipx |
+| Terminal | `ferramentas` | GitHub CLI, Gitea CLI (`gt`, baixado de dl.gitea.com com SHA-256 conferido), bat, btop4win, FFmpeg, Nmap (Chocolatey), Python 3.14 + pipx |
 | | `shell` | PowerShell 7 + Oh My Posh com a config dos dotfiles + Nerd Font |
 | Aplicativos | `chrome` | Google Chrome |
 | | `firefox` | Firefox |
