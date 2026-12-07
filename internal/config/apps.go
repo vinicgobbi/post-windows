@@ -81,7 +81,6 @@ var Jogos = []App{
 
 var Ferramentas = []App{
 	{ID: "GitHub.cli", Nome: "GitHub CLI"},
-	{ID: "Gitea.tea", Nome: "Gitea CLI (tea)"},
 	{ID: "sharkdp.bat", Nome: "bat"},
 	// Port do btop (sucessor do bashtop, do mesmo autor) para o Windows.
 	{ID: "aristocratos.btop4win", Nome: "btop4win"},

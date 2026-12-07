@@ -1,9 +1,11 @@
 package modules
 
 import (
+	"encoding/json"
 	"errors"
 	"io/fs"
 	"strings"
+	"time"
 
 	"github.com/vinicgobbi/post-windows/internal/config"
 	"github.com/vinicgobbi/post-windows/internal/winpath"
@@ -13,9 +15,12 @@ var ferramentas = Module{
 	ID:    "ferramentas",
 	Grupo: GrupoTerminal,
 	Title: "Ferramentas de terminal",
-	Desc:  "GitHub CLI, Gitea CLI (tea), bat, btop4win, FFmpeg, Nmap (Chocolatey) e Python com pipx",
+	Desc:  "GitHub CLI, Gitea CLI (gt), bat, btop4win, FFmpeg, Nmap (Chocolatey) e Python com pipx",
 	Run: func(c *Ctx) error {
 		if err := c.installApps(config.Ferramentas); err != nil {
+			return err
+		}
+		if err := c.avisarFalha(instalarGiteaCLI(c), "Não consegui instalar o Gitea CLI"); err != nil {
 			return err
 		}
 		// PrependPath=1 no instalador do pacote: python/py já ficam no PATH.
@@ -36,6 +41,59 @@ var ferramentas = Module{
 		c.Log.Successf("Ferramentas de terminal instaladas.")
 		return nil
 	},
+}
+
+// giteaCLIDownloads é onde o Gitea publica os binários do Gitea CLI (2.x:
+// projeto gitea-cli, comando gt). O pacote Gitea.tea do winget parou no tea
+// 0.16, anterior a essa mudança.
+const giteaCLIDownloads = "https://dl.gitea.com/gitea-cli/"
+
+// instalarGiteaCLI baixa a última versão do Gitea CLI, confere o SHA-256
+// publicado junto e instala o binário como gt.exe em
+// %LOCALAPPDATA%\Programs\gitea-cli, com a pasta no PATH do usuário. Rodar de
+// novo atualiza para a versão mais recente.
+func instalarGiteaCLI(c *Ctx) error {
+	c.Log.Infof("Instalando o Gitea CLI (gt)...")
+	body, err := c.Get(giteaCLIDownloads+"version.json", 30*time.Second)
+	if err != nil {
+		return err
+	}
+	var v struct {
+		Latest struct {
+			Version string `json:"version"`
+		} `json:"latest"`
+	}
+	if err := json.Unmarshal(body, &v); err != nil {
+		return err
+	}
+	versao := v.Latest.Version
+	if versao == "" || strings.ContainsAny(versao, `/\`) {
+		return errorf("versão inválida em %sversion.json: %q", giteaCLIDownloads, versao)
+	}
+
+	nome := "gitea-cli-" + versao + "-windows-amd64.exe"
+	url := giteaCLIDownloads + versao + "/" + nome
+	soma, err := c.Get(url+".sha256", 30*time.Second)
+	if err != nil {
+		return err
+	}
+	campos := strings.Fields(string(soma))
+	if len(campos) == 0 || len(campos[0]) != 64 {
+		return errorf("%s.sha256 inválido", nome)
+	}
+
+	pasta := winpath.Join(c.Getenv("LOCALAPPDATA"), "Programs", "gitea-cli")
+	if err := c.MkdirAll(pasta); err != nil {
+		return err
+	}
+	if err := c.DownloadVerified(url, winpath.Join(pasta, "gt.exe"), campos[0]); err != nil {
+		return err
+	}
+	if err := c.AddToUserPath(pasta); err != nil {
+		return err
+	}
+	c.Log.Successf("Gitea CLI %s instalado (comando gt).", versao)
+	return nil
 }
 
 var shell = Module{
