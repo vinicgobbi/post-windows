@@ -9,7 +9,7 @@ const (
 	// Os dotfiles trazem a config do Oh My Posh (pasta oh-my-posh/: tema,
 	// aliases, editor), carregada em todo terminal do PowerShell.
 	dotfilesRepo   = "https://github.com/vinicgobbi/Dotfiles.git"
-	dotfilesCommit = "1e9a97699b70582f87e768f1fe6aa1dde9b58fd6"
+	dotfilesCommit = "9bc3947ae408d60f219c47cc9b2f55187012ca93"
 )
 
 // clonarFixado clona repo em dir e posiciona no commit ref.
